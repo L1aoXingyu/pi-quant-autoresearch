@@ -1,0 +1,19 @@
+# Active candidate knobs for this quant-autoresearch session.
+# measure.sh should read this file and materialize a unique save_dir per run.
+#
+# Keep this schema stable within a session. Add fields only when measure.sh understands them.
+
+recipe: []
+# example fields (all optional — define what your measure.sh consumes):
+# weight_dtype: int4
+# activation_dtype: int8
+# granularity: channel
+# iters: 200
+# lr: 0.003
+# teacher: legacy
+# domain: legacy
+# learn_clip: true
+# learn_rounding: true
+# n_samples: 128
+# seq_len: 1024
+# extras: {}

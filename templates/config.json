@@ -1,0 +1,12 @@
+{
+  "maxIterations": 40,
+  "defaultTimeoutSeconds": 14400,
+  "checksTimeoutSeconds": 1800,
+  "gitMode": "none",
+  "scopeGlobs": [".qauto/candidate.*", "candidates/**"],
+  "candidatePath": ".qauto/candidate.yaml",
+  "artifactCleanup": "never",
+  "gates": [
+    { "metric": "quant_ok", "op": "==", "value": 1, "name": "quant_succeeded" }
+  ]
+}

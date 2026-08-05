@@ -1,0 +1,51 @@
+{
+  "name": "pi-quant-autoresearch",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Quantization-focused autonomous experiment loop for pi (crossingbits)",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "autoresearch",
+    "quantization",
+    "crossingbits"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "extensions",
+    "skills",
+    "templates",
+    "README.md",
+    "package.json"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "@sinclair/typebox": "*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/L1aoXingyu/pi-quant-autoresearch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/L1aoXingyu/pi-quant-autoresearch/issues"
+  },
+  "homepage": "https://github.com/L1aoXingyu/pi-quant-autoresearch#readme",
+  "author": "L1aoXingyu"
+}
