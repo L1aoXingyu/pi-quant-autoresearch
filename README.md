@@ -112,6 +112,12 @@ edit candidate → qauto_run (measure.sh) → evaluate gates → qauto_log → k
 
 `checks.sh` runs only inside `qauto_run` — wave jobs must call checks themselves or encode red lines as gates. `QAUTO_CANDIDATE` / `QAUTO_RUN_ID` are **measure.sh conventions**, not extension builtins. One coordinator session per experiment root. See skill for the full wave/ingest contract.
 
+Helpers (copy into `debug/<exp>/protocol/`):
+- `templates/launch_wave.sh` — GPU×slug wave fan-out
+- `templates/summarize_wave.py` — collect `runs/<wave>-<slug>/metrics.json`
+
+If quant uses `DEBUG=1`, force `DEBUG=0` before KLD (`run_kld_eval` → 1 sample when DEBUG).
+
 Document the mode in `.qauto/prompt.md`. Do not leave a box of idle GPUs on a B-shaped search without a reason.
 
 ## Direction explore (avoid thrashing)

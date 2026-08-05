@@ -61,6 +61,8 @@ Copy starters from the package `templates/` directory.
 5. Adjust `.qauto/config.json` gates/timeouts. Default timeout is **4h**.
 6. Prefer `gitMode: "none"` or `"scope"` with globs limited to candidates — **never** full-tree revert (model dirs are huge).
 7. `qauto_init` → baseline `qauto_run` → `qauto_log` → loop. `/qauto on` if resuming.
+8. For mode B, copy wave helpers from `templates/launch_wave.sh` + `templates/summarize_wave.py` into `protocol/` (or write equivalents). Document GPU map in `prompt.md`.
+9. **Eval DEBUG hygiene**: if quant sets `DEBUG=1`, force `DEBUG=0` before external KLD/eval. `run_kld_eval` collapses to 1 sample when `DEBUG>0` — gate on `number_samples` / min `prefill_length` in measure.
 
 ## METRIC contract
 
@@ -146,6 +148,7 @@ Derive `save_dir` / model dir from the run id (never a shared path), e.g. `runs/
    For wave jobs either:
    - invoke `.qauto/checks.sh` at the end of a successful `measure.sh` (export `QAUTO_ARTIFACT_DIR=runs/<id>`), and treat non-zero as `checks_failed` at ingest; **or**
    - put every product red line in **gates** / in-measure hard fails (`quant_ok=0`), not only in checks.sh.
+   Template `measure.sh` shows the export + checks pattern. Prefer helpers under `protocol/launch_wave.sh`.
 
 5. **Ingest serially in the main session — finish the whole wave before any new `qauto_run`.**  
    `qauto_log` merges/overrides from `lastParsed` left by the most recent `qauto_run`; interleaving a serial run mid-ingest mis-attributes metrics. For each run id:
