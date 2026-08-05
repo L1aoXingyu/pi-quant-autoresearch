@@ -60,7 +60,8 @@ Or manually:
 | `checks.sh` | Optional hard checks after a passing measure |
 | `log.jsonl` | Append-only run log |
 | `config.json` | Timeouts, gates, git mode, scope, workingDir |
-| `ideas.md` | Optional backlog |
+| `ideas.md` | Backlog of next tries (filled/refreshed by direction-explore synthesis) |
+| `explore/` | Explore briefs, fleet outdir pointers, optional same-family exceptions |
 | `candidate.*` | Active knobs/YAML the agent mutates |
 
 ## Design differences vs generic autoresearch
@@ -102,6 +103,27 @@ edit candidate → qauto_run (measure.sh) → evaluate gates → qauto_log → k
 - **gate_failed**: measure ok but hard constraint failed (never keep)
 - **crash**: non-zero exit / timeout / missing primary metric
 
+## GPU parallelism
+
+`qauto_run` stays **one-at-a-time** (no built-in multi-run scheduler). Multi-GPU is an experiment-layer choice — see the skill section **GPU parallelism (A vs B)**:
+
+- **A — single-candidate multi-GPU**: speed up one quant (`torchrun` / EP / owner-worker).
+- **B — multi-candidate parallel** (often best for cheap proxies): many independent `measure.sh` jobs, each with its own `CUDA_VISIBLE_DEVICES` + unique run id; after the wave, **serially** ingest each result with `qauto_log` (full metrics + ASI; finish the wave before any new `qauto_run`).
+
+`checks.sh` runs only inside `qauto_run` — wave jobs must call checks themselves or encode red lines as gates. `QAUTO_CANDIDATE` / `QAUTO_RUN_ID` are **measure.sh conventions**, not extension builtins. One coordinator session per experiment root. See skill for the full wave/ingest contract.
+
+Document the mode in `.qauto/prompt.md`. Do not leave a box of idle GPUs on a B-shaped search without a reason.
+
+## Direction explore (avoid thrashing)
+
+Canonical loop: `measure wave → serial qauto_log (all jobs) → direction explore (if triggered) → synthesize ideas → next wave`.
+
+**Mandatory explore** after: multi-candidate wave (`≥2`) **or** `≥3` consecutive same-**family** fails **or** stale/empty `ideas.md` (plus user ask).  
+**Skip only** for a single follow-up of a **kept** win (reproduce/ablate) with novel ideas still queued — never via discard-time `next_focus`.  
+Post-explore wave must include a **new family** unless an evidence-backed exception is filed under `.qauto/explore/`.
+
+Fleet = read-only brainstorm (no `qauto_*`, no GPU). Main synthesizes into `.qauto/ideas.md` + `candidates/`. Briefs live in `.qauto/explore/<ts>/brief.md`. See skill for family definition + IDEAS trailer schema.
+
 ## Tests
 
 ```bash
@@ -117,5 +139,5 @@ cd .agents/pi-quant-autoresearch && npm test
 - Artifact cleanup only deletes strict subdirectories of the experiment `workDir`, never `.qauto/` or `hf_models`.
 - `keep_best_only` is an alias of `on_discard` (only discard paths are cleaned).
 - Baseline-relative gates skip crash/checks_failed first runs.
-- `qauto_run` is sequential and rejects concurrent invocation.
+- `qauto_run` is sequential and rejects concurrent invocation (parallel candidate waves launch `measure.sh` outside `qauto_run`, then ingest via `qauto_log`; see skill A vs B).
 - Template `measure.sh` fails closed until a real protocol is wired (`QAUTO_ALLOW_STUB=1` for dry wiring only).
